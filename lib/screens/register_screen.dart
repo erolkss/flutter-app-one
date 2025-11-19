@@ -1,3 +1,4 @@
+import 'package:app_one/services/auth_service.dart';
 import 'package:flutter/material.dart';
 
 class RegisterScreen extends StatelessWidget {
@@ -6,8 +7,9 @@ class RegisterScreen extends StatelessWidget {
   final TextEditingController _nomeController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _senhaController = TextEditingController();
-  final TextEditingController _confirmaSenhaController =
-      TextEditingController();
+  final TextEditingController _confirmaSenhaController = TextEditingController();
+
+  AuthService authService = AuthService();
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +58,33 @@ class RegisterScreen extends StatelessWidget {
                     ElevatedButton(
                       onPressed: () {
                         if (_senhaController.text ==
-                            _confirmaSenhaController.text) {}
+                            _confirmaSenhaController.text) {
+                          authService
+                              .cadastrarUsuario(
+                            nome: _nomeController.text,
+                            email: _emailController.text,
+                            senha: _senhaController.text,
+                          )
+                              .then((String? err) {
+                            if (err != null) {
+                              final snackBar = SnackBar(
+                                content: Text(err),
+                                backgroundColor: Colors.red,
+                              );
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                  snackBar);
+                            } else {
+                              Navigator.pop(context);
+                            }
+                          });
+                        } else {
+                          const snackBar = SnackBar(
+                            content: Text("As senhas são diferentes."),
+                            backgroundColor: Colors.red,
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              snackBar);
+                        }
                       },
                       child: Text("Cadastrar"),
                     ),
