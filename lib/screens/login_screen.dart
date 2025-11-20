@@ -1,4 +1,5 @@
 import 'package:app_one/screens/register_screen.dart';
+import 'package:app_one/services/auth_service.dart';
 import 'package:flutter/material.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -6,6 +7,8 @@ class LoginScreen extends StatelessWidget {
 
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _senhaController = TextEditingController();
+
+  AuthService authService = AuthService();
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +41,18 @@ class LoginScreen extends StatelessWidget {
                       decoration: InputDecoration(hintText: "Senha"),
                     ),
                     SizedBox(height: 16),
-                    ElevatedButton(onPressed: () {}, child: Text("Entrar")),
+                    ElevatedButton(onPressed: () {
+                      authService.entrarUsuario(
+                          email: _emailController.text,
+                          senha: _senhaController.text)
+                          .then((String ? error) {
+                        if (error != null) {
+                          final snackBar = SnackBar(
+                            content: Text(error), backgroundColor: Colors.red,);
+                          ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                        }
+                      });
+                    }, child: Text("Entrar")),
                     SizedBox(height: 16),
                     ElevatedButton(
                       onPressed: () {},
