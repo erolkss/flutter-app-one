@@ -1,4 +1,5 @@
 import 'package:app_one/components/Menu.dart';
+import 'package:app_one/helpers/hour_helpers.dart';
 import 'package:app_one/models/Hour.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -64,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           onTap: () {},
                           leading: Icon(Icons.list_alt_rounded, size: 56),
                           title: Text(
-                            "Data: ${model.data} hora: ${model.minutos}",
+                            "Data: ${model.data} hora: ${HourHelpers.minutesToHours(model.minutos)}",
                           ),
                           subtitle: Text(model.descricao!),
                         ),
