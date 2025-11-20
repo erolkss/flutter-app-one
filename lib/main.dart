@@ -17,10 +17,10 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: "Flutter Demo",
+      title: "Horas V3",
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        primarySwatch: Colors.blue,
         useMaterial3: true,
       ),
       home: const RoteadorTelas(),
@@ -29,7 +29,7 @@ class MyApp extends StatelessWidget {
 }
 
 class RoteadorTelas extends StatelessWidget {
-  const RoteadorTelas({super.key})
+  const RoteadorTelas({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +46,7 @@ class RoteadorTelas extends StatelessWidget {
               return LoginScreen();
             }
           }
-        });
+        }
+    );
   }
 }
