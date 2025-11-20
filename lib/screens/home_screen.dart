@@ -4,6 +4,8 @@ import 'package:app_one/models/Hour.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
+import 'package:uuid/uuid.dart';
 
 class HomeScreen extends StatefulWidget {
   final User user;
@@ -29,7 +31,9 @@ class _HomeScreenState extends State<HomeScreen> {
       drawer: Menu(user: widget.user),
       appBar: AppBar(title: Text('Horas V3')),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {},
+        onPressed: () {
+          showFormModal();
+        },
         child: Icon(Icons.add),
       ),
       body: (listHours.isEmpty)
@@ -78,5 +82,115 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void remove(Hour model) {}
+  showFormModal({Hour? model}) {
+    String title = "Adicionar";
+    String confirmationButton = "Salvar";
+    String skipButton = "Cancelar";
+
+    TextEditingController dataController = TextEditingController();
+    final dataMaskFormatter = MaskTextInputFormatter(mask: "##/##/####");
+    TextEditingController minutesController = TextEditingController();
+    final minutesMaskFormatter = MaskTextInputFormatter(mask: "##:##");
+    TextEditingController descricaoController = TextEditingController();
+
+    if (model != null) {
+      title = "Editando";
+      dataController.text = model.data;
+      minutesController.text = HourHelpers.minutesToHours(model.minutos);
+      if (model.descricao != null) {
+        descricaoController.text = model.descricao!;
+      }
+    }
+
+    showModalBottomSheet(
+      context: context,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Container(
+          height: MediaQuery.of(context).size.height,
+          padding: EdgeInsets.all(32),
+          child: ListView(
+            children: [
+              Text(title, style: Theme.of(context).textTheme.headlineSmall),
+              TextFormField(
+                controller: dataController,
+                keyboardType: TextInputType.datetime,
+                decoration: InputDecoration(
+                  hintText: "01/01/2024",
+                  labelText: "Data",
+                ),
+                inputFormatters: [dataMaskFormatter],
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: minutesController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  hintText: "00:00",
+                  labelText: "Horas trabalhadas",
+                ),
+                inputFormatters: [minutesMaskFormatter],
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: descricaoController,
+                keyboardType: TextInputType.text,
+                decoration: InputDecoration(
+                  hintText: "Lembrete do que você fez",
+                  labelText: "Descrição",
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: Text(skipButton),
+                  ),
+                  const SizedBox(width: 16),
+                  ElevatedButton(
+                    onPressed: () {
+                      Hour hour = Hour(
+                        id: const Uuid().v1(),
+                        data: dataController.text,
+                        minutos: HourHelpers.hoursToMinutes(
+                          minutesController.text,
+                        ),
+                      );
+                      if (descricaoController.text != "") {
+                        hour.descricao = descricaoController.text;
+                      }
+                      if (model != null) {
+                        hour.id = model.id;
+                      }
+                      firestore
+                          .collection(widget.user.uid)
+                          .doc(hour.id)
+                          .set(hour.toMapa());
+                      refresh();
+                      Navigator.pop(context);
+                    },
+                    child: Text(confirmationButton),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 180),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void remove(Hour model) {
+    firestore.collection(widget.user.uid).doc(model.id).delete();
+    refresh();
+  }
+
+  void refresh() {}
 }
