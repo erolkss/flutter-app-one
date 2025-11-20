@@ -7,7 +7,8 @@ class RegisterScreen extends StatelessWidget {
   final TextEditingController _nomeController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _senhaController = TextEditingController();
-  final TextEditingController _confirmaSenhaController = TextEditingController();
+  final TextEditingController _confirmaSenhaController =
+      TextEditingController();
 
   AuthService authService = AuthService();
 
@@ -61,29 +62,30 @@ class RegisterScreen extends StatelessWidget {
                             _confirmaSenhaController.text) {
                           authService
                               .cadastrarUsuario(
-                            nome: _nomeController.text,
-                            email: _emailController.text,
-                            senha: _senhaController.text,
-                          )
+                                nome: _nomeController.text,
+                                email: _emailController.text,
+                                senha: _senhaController.text,
+                              )
                               .then((String? err) {
-                            if (err != null) {
-                              final snackBar = SnackBar(
-                                content: Text(err),
-                                backgroundColor: Colors.red,
-                              );
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                  snackBar);
-                            } else {
-                              Navigator.pop(context);
-                            }
-                          });
+                                if (!context.mounted) return;
+                                if (err != null) {
+                                  final snackBar = SnackBar(
+                                    content: Text(err),
+                                    backgroundColor: Colors.red,
+                                  );
+                                  ScaffoldMessenger.of(
+                                    context,
+                                  ).showSnackBar(snackBar);
+                                } else {
+                                  Navigator.pop(context);
+                                }
+                              });
                         } else {
                           const snackBar = SnackBar(
                             content: Text("As senhas são diferentes."),
                             backgroundColor: Colors.red,
                           );
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              snackBar);
+                          ScaffoldMessenger.of(context).showSnackBar(snackBar);
                         }
                       },
                       child: Text("Cadastrar"),
