@@ -74,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           title: Text(
                             "Data: ${model.data} hora: ${HourHelpers.minutesToHours(model.minutos)}",
                           ),
-                          subtitle: Text(model.descricao!),
+                          subtitle: Text(model.descricao ?? ""),
                         ),
                       ],
                     ),
