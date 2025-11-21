@@ -1,4 +1,5 @@
 import 'package:app_one/screens/register_screen.dart';
+import 'package:app_one/screens/reset_password_modal.dart';
 import 'package:app_one/services/auth_service.dart';
 import 'package:flutter/material.dart';
 
@@ -41,18 +42,27 @@ class LoginScreen extends StatelessWidget {
                       decoration: InputDecoration(hintText: "Senha"),
                     ),
                     SizedBox(height: 16),
-                    ElevatedButton(onPressed: () {
-                      authService.entrarUsuario(
-                          email: _emailController.text,
-                          senha: _senhaController.text)
-                          .then((String ? error) {
-                        if (error != null) {
-                          final snackBar = SnackBar(
-                            content: Text(error), backgroundColor: Colors.red,);
-                          ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                        }
-                      });
-                    }, child: Text("Entrar")),
+                    ElevatedButton(
+                      onPressed: () {
+                        authService
+                            .entrarUsuario(
+                              email: _emailController.text,
+                              senha: _senhaController.text,
+                            )
+                            .then((String? error) {
+                              if (error != null) {
+                                final snackBar = SnackBar(
+                                  content: Text(error),
+                                  backgroundColor: Colors.red,
+                                );
+                                ScaffoldMessenger.of(
+                                  context,
+                                ).showSnackBar(snackBar);
+                              }
+                            });
+                      },
+                      child: Text("Entrar"),
+                    ),
                     SizedBox(height: 16),
                     ElevatedButton(
                       onPressed: () {},
@@ -61,10 +71,25 @@ class LoginScreen extends StatelessWidget {
                     SizedBox(height: 16),
                     TextButton(
                       onPressed: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (
-                            context) => RegisterScreen()));
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => RegisterScreen(),
+                          ),
+                        );
                       },
                       child: Text("Ainda não tem uma conta, crie uma conta."),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (BuildContext context) {
+                            return ResetPasswordModal();
+                          },
+                        );
+                      },
+                      child: Text("Esqueceu sua senha?"),
                     ),
                   ],
                 ),
