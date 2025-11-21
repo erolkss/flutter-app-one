@@ -19,10 +19,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: "Horas V3",
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        useMaterial3: true,
-      ),
+      theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
       home: const RoteadorTelas(),
     );
   }
@@ -33,20 +30,19 @@ class RoteadorTelas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder(stream: FirebaseAuth.instance.userChanges(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
-          } else {
-            if (snapshot.hasData) {
-              return HomeScreen(user: snapshot.data!);
-            } else {
-              return LoginScreen();
-            }
-          }
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
         }
+        if (snapshot.hasData) {
+          return HomeScreen(user: snapshot.data!);
+        }
+        return LoginScreen();
+      },
     );
   }
 }
