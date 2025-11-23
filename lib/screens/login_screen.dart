@@ -1,7 +1,9 @@
 import 'package:app_one/screens/register_screen.dart';
 import 'package:app_one/screens/reset_password_modal.dart';
 import 'package:app_one/services/auth_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class LoginScreen extends StatelessWidget {
   LoginScreen({super.key});
@@ -65,7 +67,9 @@ class LoginScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 16),
                     ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        signinWithGoggle();
+                      },
                       child: Text("Entrar com Google"),
                     ),
                     SizedBox(height: 16),
@@ -99,5 +103,16 @@ class LoginScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<UserCredential> signinWithGoggle() async {
+    final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+    final GoogleSignInAuthentication googleAuth =
+        await googleUser!.authentication;
+    final credential = GoogleAuthProvider.credential(
+      accessToken: googleAuth.accessToken,
+      idToken: googleAuth.idToken,
+    );
+    return await FirebaseAuth.instance.signInWithCredential(credential);
   }
 }
