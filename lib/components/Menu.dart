@@ -23,6 +23,13 @@ class Menu extends StatelessWidget {
             accountEmail: Text(user.email!),
           ),
           ListTile(
+            leading: Icon(Icons.delete),
+            title: const Text('Excluir Conta'),
+            onTap: () {
+              _abrirDialogExcluirConta(context);
+            },
+          ),
+          ListTile(
             leading: Icon(Icons.logout),
             title: const Text('Sair'),
             onTap: () {
@@ -33,4 +40,59 @@ class Menu extends StatelessWidget {
       ),
     );
   }
+}
+
+void _abrirDialogExcluirConta(BuildContext context) {
+  final TextEditingController senhaController = TextEditingController();
+  final formKey = GlobalKey<FormState>();
+  showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: const Text("Confirmar exclusão"),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            controller: senhaController,
+            obscureText: true,
+            decoration: const InputDecoration(labelText: "Digite sua senha"),
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return 'Digite sua senha para continuar';
+              }
+              return null;
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text("Cancelar"),
+          ),
+          TextButton(
+            onPressed: () async {
+              if (!formKey.currentState!.validate()) return;
+              final senha = senhaController.text;
+              final erro = await AuthService().excluirConta(senha: senha);
+              Navigator.of(context).pop();
+              if (erro != null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text("Erro ao excluir conta: $erro"),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Conta excluída com sucesso.")),
+                );
+                AuthService().deslogar();
+              }
+            },
+            child: const Text("Excluir", style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      );
+    },
+  );
 }

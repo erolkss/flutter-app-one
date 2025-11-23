@@ -54,11 +54,14 @@ class AuthService {
 
   Future<String?> excluirConta({required String senha}) async {
     try {
-      await _firebaseAuth.signInWithEmailAndPassword(
-        email: _firebaseAuth.currentUser!.email!,
+      final user = _firebaseAuth.currentUser!;
+      final email = user.email!;
+      final credential = EmailAuthProvider.credential(
+        email: email,
         password: senha,
       );
-      await _firebaseAuth.currentUser!.delete();
+      await user.reauthenticateWithCredential(credential);
+      await user.delete();
     } on FirebaseAuthException catch (e) {
       return e.code;
     }
